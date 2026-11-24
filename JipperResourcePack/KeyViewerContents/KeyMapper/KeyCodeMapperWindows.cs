@@ -7,8 +7,7 @@ namespace JipperResourcePack.KeyViewerContents.KeyMapper;
 public class KeyCodeMapperWindows : KeyCodeMapper {
 	private readonly FrozenDictionary<KeyCode, ushort[]> _keyCodeMap1 = new Dictionary<KeyCode, ushort[]> {
 		{ KeyCode.Menu, [ 0x5D ] },
-		{ KeyCode.LeftControl, [ 0xA2, 0xA3 ]},
-		{ KeyCode.LeftAlt, [ 0xA4, 0xA5 ]},
+		{ KeyCode.AltGr, [ 0xA5 ] },
 		{ KeyCode.Semicolon, [ 0xBA ] },
 		{ KeyCode.BackQuote, [ 0xC0, 0xDF ]},
 		{ KeyCode.Backslash, [ 0xDC, 0xE2 ]},
@@ -17,8 +16,6 @@ public class KeyCodeMapperWindows : KeyCodeMapper {
 
 	private readonly FrozenDictionary<ushort, KeyCode> _keyCodeMap2 = new Dictionary<ushort, KeyCode> {
 		{ 0x5D, KeyCode.Menu },
-		{ 0xA3, KeyCode.LeftControl },
-		{ 0xA5, KeyCode.LeftAlt },
 		{ 0xBA, KeyCode.Semicolon },
 		{ 0xC0, KeyCode.BackQuote },
 		{ 0xDF, KeyCode.BackQuote },
