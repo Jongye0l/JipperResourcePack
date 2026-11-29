@@ -23,7 +23,7 @@ public partial class KeyViewer {
                 counts.TotalCount = player.TotalCount;
             }
             _replayCounts = counts;
-            ApplyReplayState(TUFReplayAPI.Recorded);
+            if(TUFReplayAPI.Recorded != null) ApplyReplayState(TUFReplayAPI.Recorded);
             return;
         }
         if(_replayCounts == null) return;
