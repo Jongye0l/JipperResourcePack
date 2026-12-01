@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Frozen;
+using System.Collections.Generic;
 using JALib.Tools;
 using JipperResourcePack.KeyViewerContents.KeyMapper;
 using JipperResourcePack.OtherModApi.TUFReplay;
@@ -31,6 +32,7 @@ public partial class KeyViewer {
         _replayFootKey = null;
         _replayGhostKey = null;
         _replayKeyText = null;
+        _replayKeyBinding = null;
         _replayCounts = null;
         _currentKeyViewerStyle = Settings.KeyViewerStyle;
         _currentFootKeyViewerStyle = Settings.FootKeyViewerStyle;
@@ -51,7 +53,7 @@ public partial class KeyViewer {
             SetReplayCounts(recorded);
             _currentKeyViewerStyle = (KeyviewerStyle) recorded.KeyStyle;
             _currentFootKeyViewerStyle = (FootKeyviewerStyle) recorded.FootKeyStyle;
-            RebuildKeyBinding();
+            RebuildReplayKeyBinding();
         }
         // A disabled key viewer has no keys to rebuild; OnEnable applies the value again.
         if(!KeyViewerObject) return;
@@ -85,15 +87,19 @@ public partial class KeyViewer {
 
     // Called on Unity's main thread by TUFReplay's ReplayApi.
     public void ApplyReplayKey(KeyCode key, int? nativeKey, bool pressed, long ticks) {
+        // The run's own keys once its start value gave them, else the player's, as the key viewer shows.
+        Dictionary<int, int[]> replayBinding = _replayKeyBinding;
         FrozenDictionary<int, int[]> binding = _keyBinding;
-        if(_replayCounts == null || binding == null || !Enabled) return;
+        if(_replayCounts == null || replayBinding == null && binding == null || !Enabled) return;
         // Match the live-input path, including native keys on Korean keyboards.
         if(nativeKey.HasValue) {
             ushort native = (ushort) nativeKey.Value;
             if(KeyCodeMapper.TryInit() && KeyCodeMapper.Instance.TryGetCustomKeyCode(native, out KeyCode mapped)) key = mapped;
             if(key == KeyCode.None) key = (KeyCode) (native + 0x1000);
         }
-        if(binding.TryGetValue((int) key, out int[] indexes)) Work(indexes, pressed, (ulong) Math.Max(0, ticks));
+        int[] indexes;
+        if(replayBinding != null ? replayBinding.TryGetValue((int) key, out indexes) : binding.TryGetValue((int) key, out indexes))
+            Work(indexes, pressed, (ulong) Math.Max(0, ticks));
     }
 
     public void OnKeyStyleChange(KeyStyleChange e) {
@@ -108,7 +114,7 @@ public partial class KeyViewer {
             Array.Copy(e.KeyCode, 0, _replayKey, 0, size);
             Array.Copy(e.KeyCode, size, _replayGhostKey, 0, size);
         }
-        RebuildKeyBinding();
+        RebuildReplayKeyBinding();
     }
 
     public void OnKeyChange(KeyChange e) {
@@ -123,7 +129,7 @@ public partial class KeyViewer {
                 _replayGhostKey[e.Index - FootOutIndex] = (KeyCode) e.KeyCode;
                 break;
         }
-        RebuildKeyBinding();
+        RebuildReplayKeyBinding();
         if(e.Index < HandOutIndex && _replayKeyText[e.Index] != null) return;
         Keys[e.Index].Text.SetTextForce(KeyToString((KeyCode) e.KeyCode));
     }

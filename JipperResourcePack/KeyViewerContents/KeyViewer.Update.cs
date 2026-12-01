@@ -39,6 +39,7 @@ public partial class KeyViewer {
     private KeyCode[] _replayGhostKey;
     private string[] _replayKeyText;
     private FrozenDictionary<int, int[]> _keyBinding;
+    private Dictionary<int, int[]> _replayKeyBinding;
     private long _eventOffsetTicks = NoEventOffset;
     private volatile int _capturedKeyCode;
     private int _lastKpsCount;
@@ -46,17 +47,22 @@ public partial class KeyViewer {
     private static HashSet<KeyCode> _unityKeyLimitKeys = [];
     private static HashSet<ushort> _asyncKeyLimitKeys = [];
 
-    // While a replay shows a run's own keys, its input is matched against those keys, not the player's.
-    private void RebuildKeyBinding() {
+    private void RebuildKeyBinding() => _keyBinding = BuildKeyBinding(GetKeyCode(), GetFootKeyCode(), GetGhostKeyCode()).ToFrozenDictionary();
+
+    // A replay's input is matched against the run's own keys while the key viewer shows them. It is
+    // rebuilt each time the run's keys change, so it stays a plain Dictionary.
+    private void RebuildReplayKeyBinding() =>
+        _replayKeyBinding = BuildKeyBinding(_replayKey ?? GetKeyCode(), _replayFootKey ?? GetFootKeyCode(), _replayGhostKey ?? GetGhostKeyCode());
+
+    private static Dictionary<int, int[]> BuildKeyBinding(KeyCode[] keys, KeyCode[] footKeys, KeyCode[] ghostKeys) {
         Dictionary<int, List<int>> indexMap = new();
-        AddKeyCodes(indexMap, _replayKey ?? GetKeyCode(), 0);
-        AddKeyCodes(indexMap, _replayFootKey ?? GetFootKeyCode(), HandOutIndex);
-        AddKeyCodes(indexMap, _replayGhostKey ?? GetGhostKeyCode(), FootOutIndex);
+        AddKeyCodes(indexMap, keys, 0);
+        AddKeyCodes(indexMap, footKeys, HandOutIndex);
+        AddKeyCodes(indexMap, ghostKeys, FootOutIndex);
 
         Dictionary<int, int[]> keyBinding = new(indexMap.Count);
         foreach(KeyValuePair<int, List<int>> pair in indexMap) keyBinding[pair.Key] = pair.Value.ToArray();
-        _keyBinding = keyBinding.ToFrozenDictionary();
-        return;
+        return keyBinding;
 
         void AddKeyCodes(Dictionary<int, List<int>> keyIndexMap, KeyCode[] keyCodes, int offset) {
             for(int i = 0; i < keyCodes.Length; i++) {
