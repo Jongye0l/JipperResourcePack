@@ -103,6 +103,8 @@ public partial class KeyViewer : Feature {
         rectTransform.localScale = new Vector3(Settings.Size, Settings.Size, 1);
         rectTransform.anchorMin = rectTransform.anchorMax = rectTransform.offsetMin = rectTransform.offsetMax = Vector2.zero;
         Keys = new Key[FootOutIndex];
+        // Enabled during a replay: take the run's keys and counts first, so the keys are drawn from them.
+        if(TUFReplayAPI.ReplayActive) SetReplayInput(true);
         InitializeKeyViewer();
         InitializeFootKeyViewer();
         Object.DontDestroyOnLoad(KeyViewerObject);
@@ -111,8 +113,7 @@ public partial class KeyViewer : Feature {
         Stopwatch = Stopwatch.StartNew();
         _eventOffsetTicks = NoEventOffset;
         RebuildKeyBinding();
-        StartEventListener();
-        if(TUFReplayAPI.ReplayActive) SetReplayInput(true);
+        if(_replayCounts == null) StartEventListener();
         UpdateKeyLimit();
     }
 

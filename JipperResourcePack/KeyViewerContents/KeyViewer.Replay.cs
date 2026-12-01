@@ -55,8 +55,8 @@ public partial class KeyViewer {
             _currentFootKeyViewerStyle = (FootKeyviewerStyle) recorded.FootKeyStyle;
             RebuildReplayKeyBinding();
         }
-        // A disabled key viewer has no keys to rebuild; OnEnable applies the value again.
-        if(!KeyViewerObject) return;
+        // An inactive key viewer has nothing to redraw: OnEnable takes the replay state before it draws the keys.
+        if(!Active) return;
         ResetRain();
         ResetKeyViewer();
         ResetFootKeyViewer();
