@@ -34,11 +34,11 @@ public partial class KeyViewer {
         _replayCounts = null;
         _currentKeyViewerStyle = Settings.KeyViewerStyle;
         _currentFootKeyViewerStyle = Settings.FootKeyViewerStyle;
-        _eventOffsetTicks = NoEventOffset;
-        if(!KeyViewerObject) return;
+        if(!Active) return;
         ResetRain();
         ResetKeyViewer();
         ResetFootKeyViewer();
+        _eventOffsetTicks = NoEventOffset;
         if(Enabled && !_listening) StartEventListener();
     }
 
