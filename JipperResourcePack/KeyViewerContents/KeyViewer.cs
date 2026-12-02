@@ -477,6 +477,7 @@ public partial class KeyViewer : Feature {
 
     public static int GetKeyCount(FootKeyviewerStyle style) {
         return style switch {
+            FootKeyviewerStyle.None => 0,
             FootKeyviewerStyle.Key2 => 2,
             FootKeyviewerStyle.Key4 => 4,
             FootKeyviewerStyle.Key6 => 6,
