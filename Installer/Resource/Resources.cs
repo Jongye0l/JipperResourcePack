@@ -53,7 +53,6 @@ public class Resources {
         Select_Requirement = "Install Required Components",
         Select_Requirement_UnityModManager = "Unity Mod Manager is required to use the Jipper Resource Pack.\nIt cannot be excluded because Unity Mod Manager is not installed.",
         Select_Requirement_JALib = "JALib is required to use the Jipper Resource Pack.\nIt cannot be excluded because JALib is not installed.",
-        Select_Requirement_Doorstop_Umm = "Doorstop is required to use Unity Mod Manager.\nIt cannot be excluded since Unity Mod Manager is selected.",
         Select_Requirement_Doorstop_Asm = "Unity Mod Manager is currently installed via the Assembly method.\nThe Assembly method requires a reinstallation every time the game updates. Do you wish to continue?",
         Select_Requirement_Doorstop_Old = "The Doorstop version currently in use is outdated.\nFrom r141 onwards, crashes will occur if Doorstop is not version 5.4.0 or higher. Do you wish to continue?",
         Select_Requirement_JipperResourcePack = "The Jipper Resource Pack cannot be excluded because it is not installed.",
@@ -127,7 +126,6 @@ public class Resources {
         Select_Requirement = "필수 요소 설치",
         Select_Requirement_UnityModManager = "지퍼 리소스팩을 사용하기 위해서는 유니티 모드 매니저가 필요합니다.\n유니티 모드 매니저가 설치되어 있지 않아 제외할 수 없습니다.",
         Select_Requirement_JALib = "지퍼 리소스팩을 사용하기 위해서는 JALib이 필요합니다.\nJALib이 설치되어 있지 않아 제외할 수 없습니다.",
-        Select_Requirement_Doorstop_Umm = "유니티 모드 매니저를 사용하기 위해서는 Doorstop이 필요합니다.\n유니티 모드 매니저가 선택되어 제외할 수 없습니다.",
         Select_Requirement_Doorstop_Asm = "현재 유니티 모드 매니저가 Assembly 방식으로 설치되어 있습니다.\nAssembly 방식은 게임을 업데이트 할 때 마다 새로 설치해야 합니다. 계속 하시겠습니까?",
         Select_Requirement_Doorstop_Old = "현재 사용중인 Doorstop이 구버전 입니다.\nr141부터는 5.4.0이상에 Doorstop이 아닐 경우 크래시가 발생합니다. 계속 하시겠습니까?",
         Select_Requirement_JipperResourcePack = "지퍼 리소스팩이 설치되어 있지 않아 제외할 수 없습니다.",
@@ -202,7 +200,6 @@ public class Resources {
     public string Select_Requirement;
     public string Select_Requirement_UnityModManager;
     public string Select_Requirement_JALib;
-    public string Select_Requirement_Doorstop_Umm;
     public string Select_Requirement_Doorstop_Asm;
     public string Select_Requirement_Doorstop_Old;
     public string Select_Requirement_JipperResourcePack;

@@ -1,8 +1,8 @@
 ﻿# Source of Resource Files
 * JipperResourceSide.png : Requested by **Jipper** Created by **KJDM**
 * JipperProfile.ico : [Jipper's Youtube Post](https://www.youtube.com/post/UgkxTZJ9kJSaZzqWALQNSMX9Pgd1F8C2n7I5) Created by **precioness**
-* UMM/Config.xml : [Unity Mod Manager](https://www.nexusmods.com/site/mods/21)
-* UMM/doorstop_config.ini : [Unity Mod Manager](https://www.nexusmods.com/site/mods/21)
+* UMM/Config.xml : Unity Mod Manager GameInfo profile for A Dance of Fire and Ice
+* UMM/doorstop_config.ini : Unity Mod Manager bundled DoorstopProxy configuration
 * Discord-Symbol-Blurple.png : [Discord Branding Guidelines](https://discord.com/branding)
 * GitHub_Invertocat_Black.png : [Github Brand Toolkit Logo](https://brand.github.com/foundations/logo)
 * mail.png : [Google Material Symbols](https://fonts.google.com/icons?selected=Material+Symbols+Outlined:mail)

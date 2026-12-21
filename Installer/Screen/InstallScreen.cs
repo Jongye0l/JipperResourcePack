@@ -51,7 +51,6 @@ public class InstallScreen : Screen {
             };
         } else {
             if(GlobalSetting.Instance.InstallUnityModManager) maxValue += 60;
-            if(GlobalSetting.Instance.InstallDoorstop) maxValue += 80;
             if(GlobalSetting.Instance.InstallJalib) maxValue += 70;
             if(GlobalSetting.Instance.InstallJipperResourcePack) maxValue += 70;
             maxValue += 50 * GlobalSetting.Instance.SelectedMods.Count;
@@ -86,7 +85,6 @@ public class InstallScreen : Screen {
             "JipperResourcePack Installer v" + Application.ProductVersion,
             "Adofai Version: " + (GlobalSetting.Instance.AdofaiRevision == -1 ? "Unknown" : "r" + GlobalSetting.Instance.AdofaiRevision),
             "UnityModManager Installed: " + GlobalSetting.Instance.InstallUnityModManager,
-            "Doorstop Installed: " + GlobalSetting.Instance.InstallDoorstop,
             "JALib Installed: " + GlobalSetting.Instance.InstallJalib,
             "JipperResourcePack Installed: " + GlobalSetting.Instance.InstallJipperResourcePack,
             "IsInstall: " + !GlobalSetting.Instance.IsUninstall,
@@ -133,7 +131,6 @@ public class InstallScreen : Screen {
                 }
             } else {
                 if(GlobalSetting.Instance.InstallUnityModManager) await InstallUnityModManager();
-                if(GlobalSetting.Instance.InstallDoorstop) await InstallDoorstop();
 
                 // Remove Before Install
                 foreach(string path in GlobalSetting.Instance.RemoveRequestMods) {
@@ -162,32 +159,81 @@ public class InstallScreen : Screen {
     }
 
     public async Task InstallUnityModManager() {
-        string managerPath = Path.Combine(GlobalSetting.Instance.InstallPath, "A Dance of Fire and Ice_Data", "Managed", "UnityModManager");
+        string managedPath = Path.Combine(GlobalSetting.Instance.InstallPath, "A Dance of Fire and Ice_Data", "Managed");
+        string managerPath = Path.Combine(managedPath, "UnityModManager");
+        string installerPath = Path.Combine(TempPath, "UnityModManagerInstaller");
+        string doorstopPath = Path.Combine(GlobalSetting.Instance.InstallPath, "winhttp.dll");
+        string doorstopConfigPath = Path.Combine(GlobalSetting.Instance.InstallPath, "doorstop_config.ini");
         if(Directory.Exists(TempPath)) Directory.Delete(TempPath, true);
         Directory.CreateDirectory(TempPath);
         try {
+            int startProgress = Progress;
             Application.ApplicationExit += RemoveDirectory;
+            Log("Check UnityModManager Latest Version...");
+            string latestVersion;
+            using(HttpClient httpClient = new()) {
+                httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("JipperResourcePack");
+                try {
+                    HttpResponseMessage response = await httpClient.GetAsync("https://api.github.com/repos/newman55/unity-mod-manager/releases/latest");
+                    Progress = startProgress + 7;
+                    response.EnsureSuccessStatusCode();
+                    Progress = startProgress + 14;
+                    string json = await response.Content.ReadAsStringAsync();
+                    latestVersion = GetReleaseTag(json);
+                } catch(Exception) {
+                    HttpResponseMessage response = await httpClient.GetAsync("https://api.github.com/repos/newman55/unity-mod-manager/releases");
+                    Progress = startProgress + 10;
+                    response.EnsureSuccessStatusCode();
+                    Progress = startProgress + 16;
+                    string json = await response.Content.ReadAsStringAsync();
+                    latestVersion = GetFirstReleaseTag(json);
+                }
+            }
+            Progress = startProgress + 20;
+            Log("Latest Version is " + latestVersion);
+
             Log("Downloading UnityModManager...");
             DownloadName = "UnityModManager";
-            DownloadProgressStart = 0;
-            DownloadProgressEnd = 50;
-            await Download("https://www.dropbox.com/s/wz8x8e4onjdfdbm/UnityModManager.zip?dl=1", TempPath, false);
+            DownloadProgressStart = Progress;
+            DownloadProgressEnd = startProgress + 50;
+            await Download($"https://github.com/newman55/unity-mod-manager/releases/download/{latestVersion}/UnityModManagerInstaller.zip", TempPath, false);
             Log("Download Complete UnityModManager");
-            Progress = 50;
+            Progress = DownloadProgressEnd;
 
             if(!Directory.Exists(managerPath))
                 Directory.CreateDirectory(managerPath);
             foreach(string destFileName in (string[]) ["0Harmony.dll", "dnlib.dll", "UnityModManager.dll", "UnityModManager.xml"]) {
                 Log($"Coping {destFileName}...");
-                File.Copy(Path.Combine(TempPath, "UnityModManagerInstaller", destFileName), Path.Combine(managerPath, destFileName), true);
-                Progress += 2;
+                File.Copy(Path.Combine(installerPath, destFileName), Path.Combine(managerPath, destFileName), true);
+                Progress++;
+            }
+            if(!File.Exists(Path.Combine(managedPath, "System.Xml.dll"))) {
+                Log("Coping System.Xml.dll...");
+                File.Copy(Path.Combine(installerPath, "System.Xml.dll"), Path.Combine(managerPath, "System.Xml.dll"), true);
+                Progress++;
             }
 
             Log("Coping Confix.xml...");
-            using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("JipperResourcePack.Installer.Resource.UMM.Config.xml");
-            using Stream file = File.Create(Path.Combine(managerPath, "Config.xml"));
-            await stream!.CopyToAsync(file);
-            Progress = 60;
+            using(Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("JipperResourcePack.Installer.Resource.UMM.Config.xml")) {
+                using Stream file = File.Create(Path.Combine(managerPath, "Config.xml"));
+                await stream!.CopyToAsync(file);
+            }
+            Progress++;
+
+            Log("Checking program bits...");
+            bool is64Bit = UnmanagedDllIs64Bit(Path.Combine(GlobalSetting.Instance.InstallPath, "A Dance of Fire and Ice.exe"));
+            Log($"Program is {(is64Bit ? "64" : "32")} bit");
+            if(File.Exists(doorstopPath)) File.SetAttributes(doorstopPath, FileAttributes.Normal);
+            Log("Coping winhttp.dll...");
+            File.Copy(Path.Combine(installerPath, is64Bit ? "winhttp_x64.dll" : "winhttp_x86.dll"), doorstopPath, true);
+            Progress++;
+
+            Log("Writing doorstop_config.ini...");
+            using(Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("JipperResourcePack.Installer.Resource.UMM.doorstop_config.ini")) {
+                using Stream file = File.Create(doorstopConfigPath);
+                await stream!.CopyToAsync(file);
+            }
+            Progress = startProgress + 60;
             Log("Apply Complete UnityModManager");
         } finally {
             RemoveDirectory(null, null);
@@ -197,76 +243,6 @@ public class InstallScreen : Screen {
     public void RemoveDirectory(object obj, EventArgs args) {
         Directory.Delete(TempPath, true);
         Application.ApplicationExit -= RemoveDirectory;
-    }
-
-    public async Task InstallDoorstop() {
-        string doorstopPath = Path.Combine(GlobalSetting.Instance.InstallPath, "winhttp.dll");
-        string doorstopConfigPath = Path.Combine(GlobalSetting.Instance.InstallPath, "doorstop_config.ini");
-        int startProgress = Progress;
-
-        Log("Check Doorstop Latest Version...");
-        string latestVersion;
-        using HttpClient httpClient = new();
-        httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("JipperResourcePack");
-        try {
-            HttpResponseMessage response = await httpClient.GetAsync("https://api.github.com/repos/NeighTools/UnityDoorstop/releases/latest");
-            Progress = startProgress + 7;
-            response.EnsureSuccessStatusCode();
-            Progress = startProgress + 14;
-            string json = await response.Content.ReadAsStringAsync();
-            latestVersion = GetReleaseTag(json);
-        } catch (Exception) {
-            HttpResponseMessage response = await httpClient.GetAsync("https://api.github.com/repos/NeighTools/UnityDoorstop/releases");
-            Progress = startProgress + 10;
-            response.EnsureSuccessStatusCode();
-            Progress = startProgress + 16;
-            string json = await response.Content.ReadAsStringAsync();
-            latestVersion = GetFirstReleaseTag(json);
-        }
-        Progress = startProgress + 20;
-        Log("Latest Version is " + latestVersion);
-
-        if(Directory.Exists(TempPath)) Directory.Delete(TempPath, true);
-        Directory.CreateDirectory(TempPath);
-        try {
-            Application.ApplicationExit += RemoveDirectory;
-            DownloadName = "Doorstop";
-            DownloadProgressStart = Progress;
-            DownloadProgressEnd = Progress + 50;
-            Log("Downloading Doorstop...");
-            await Download($"https://github.com/NeighTools/UnityDoorstop/releases/download/{latestVersion}/doorstop_win_release_{latestVersion.TrimStart('v')}.zip", TempPath, false);
-            Log("Download Complete Doorstop");
-
-            Log("Checking program bits...");
-            bool is64Bit = UnmanagedDllIs64Bit(Path.Combine(GlobalSetting.Instance.InstallPath, "A Dance of Fire and Ice.exe"));
-            Progress += 2;
-            Log($"Program is {(is64Bit ? "64" : "32")} bit");
-
-            if(File.Exists(doorstopPath)) {
-                Log($"Deleting {doorstopPath}...");
-                File.Delete(doorstopPath);
-            }
-            Progress += 2;
-
-            if(File.Exists(doorstopConfigPath)) {
-                Log($"Deleting {doorstopConfigPath}...");
-                File.Delete(doorstopConfigPath);
-            }
-            Progress += 2;
-
-            Log("Coping winhttp.dll...");
-            File.Copy(Path.Combine(TempPath, is64Bit ? "x64" : "x86", "winhttp.dll"), doorstopPath);
-            Progress += 2;
-
-            using(Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("JipperResourcePack.Installer.Resource.UMM.doorstop_config.ini")) {
-                using Stream file = File.Create(doorstopConfigPath);
-                await stream!.CopyToAsync(file);
-            }
-            Progress = startProgress + 80;
-            Log("Apply Complete Doorstop");
-        } finally {
-            RemoveDirectory(null, null);
-        }
     }
 
     public static ushort GetDllMachineType(string dllPath) {

@@ -14,7 +14,6 @@ public class GlobalSetting {
     
     // Install
     public bool InstallUnityModManager;
-    public bool InstallDoorstop;
     public bool InstallJalib;
     public bool InstallJipperResourcePack;
     public List<ModData> SelectedMods;
