@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.IO.Compression;
@@ -100,6 +101,7 @@ public class InstallScreen : Screen {
 
     public async void StartWork() {
         try {
+            CloseAdofai();
             if(GlobalSetting.Instance.IsUninstall) {
                 string targetPath;
                 switch(GlobalSetting.Instance.UninstallOption) {
@@ -159,6 +161,24 @@ public class InstallScreen : Screen {
             Exception = e;
             Log("Error: " + e.Message);
         }
+    }
+
+    public void CloseAdofai() {
+        Process[] processes = Process.GetProcessesByName("A Dance of Fire and Ice");
+        if(processes.Length == 0) return;
+        foreach(Process process in processes) {
+            using(process) {
+                try {
+                    if(process.HasExited) continue;
+                    Log($"Closing A Dance of Fire and Ice (PID {process.Id})...");
+                    process.Kill();
+                    if(!process.WaitForExit(5000)) throw new TimeoutException("A Dance of Fire and Ice did not exit in time.");
+                } catch(Exception e) {
+                    throw new InvalidOperationException("Failed to close A Dance of Fire and Ice.", e);
+                }
+            }
+        }
+        Log("Closed A Dance of Fire and Ice.");
     }
 
     public async Task InstallUnityModManager() {
