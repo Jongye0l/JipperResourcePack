@@ -20,7 +20,6 @@ public class SelectScreen : Screen {
     // Install
     public CheckBox RequirementUnityModManager;
     public CheckBox RequirementJalib;
-    public CheckBox RequirementDoorstop;
     public CheckBox RequirementJipperResourcePack;
 
     public GroupBox ModListGroup;
@@ -53,7 +52,7 @@ public class SelectScreen : Screen {
         RequirementStatus.ExistMods = Directory.Exists(Path.Combine(GlobalSetting.Instance.InstallPath, "Mods"));
         TopPanelLabels[1].Font = Constants.Arial16B;
         if(!GlobalSetting.Instance.SelectSaved) { 
-            GlobalSetting.Instance.InstallDoorstop = !RequirementStatus.IsExistUnityModManager || RequirementStatus.IsAssemblyInstalled || RequirementStatus.IsOldDoorStop;
+            GlobalSetting.Instance.InstallUnityModManager = !RequirementStatus.IsExistUnityModManager || RequirementStatus.IsAssemblyInstalled || RequirementStatus.IsOldDoorStop;
             GlobalSetting.Instance.InstallJipperResourcePack = true;
         }
         
@@ -145,24 +144,14 @@ public class SelectScreen : Screen {
                 Checked = !RequirementStatus.IsExistUnityModManager || GlobalSetting.Instance.InstallUnityModManager,
                 Enabled = RequirementStatus.IsExistUnityModManager
             };
-            panel.Controls.Add(control);
-
-            control = RequirementDoorstop = new CheckBox {
-                Text = "Doorstop",
-                Font = Constants.Arial11,
-                AutoSize = true,
-                Location = new Point(177, 0),
-                Checked = RequirementUnityModManager.Checked || GlobalSetting.Instance.InstallDoorstop,
-                Enabled = RequirementStatus.IsExistUnityModManager
-            };
-            RequirementDoorstop.CheckedChanged += RequirementDoorstopOnCheckedChanged;
+            RequirementUnityModManager.CheckedChanged += RequirementUnityModManagerOnCheckedChanged;
             panel.Controls.Add(control);
 
             control = RequirementJalib = new CheckBox {
                 Text = "JALib",
                 Font = Constants.Arial11,
                 AutoSize = true,
-                Location = new Point(293, 0),
+                Location = new Point(180, 0),
                 Checked = !RequirementStatus.IsExistJALib || GlobalSetting.Instance.InstallJalib,
                 Enabled = RequirementStatus.IsExistJALib
             };
@@ -172,7 +161,7 @@ public class SelectScreen : Screen {
                 Text = "JipperResourcePack",
                 Font = Constants.Arial11,
                 AutoSize = true,
-                Location = new Point(384, 0),
+                Location = new Point(270, 0),
                 Checked = GlobalSetting.Instance.InstallJipperResourcePack || !RequirementStatus.IsExistJipperResourcePack,
                 Enabled = RequirementStatus.IsExistJipperResourcePack
             };
@@ -397,7 +386,6 @@ public class SelectScreen : Screen {
     private void SaveData(bool isInstall) {
         if(isInstall) {
             GlobalSetting.Instance.InstallUnityModManager = RequirementUnityModManager.Checked;
-            GlobalSetting.Instance.InstallDoorstop = RequirementDoorstop.Checked;
             GlobalSetting.Instance.InstallJalib = RequirementJalib.Checked;
             GlobalSetting.Instance.InstallJipperResourcePack = RequirementJipperResourcePack.Checked;
             List<ModData> selectedMods = [];
@@ -409,22 +397,20 @@ public class SelectScreen : Screen {
         } else GlobalSetting.Instance.UninstallOption = UninstallAll.Checked ? 0 : UninstallManager.Checked ? 1 : 2;
     }
 
-    private void RequirementDoorstopOnCheckedChanged(object sender, EventArgs e) {
-        if(RequirementDoorstop.Checked) return;
+    private void RequirementUnityModManagerOnCheckedChanged(object sender, EventArgs e) {
+        if(RequirementUnityModManager.Checked) return;
         if(RequirementStatus.IsAssemblyInstalled) {
             DialogResult result = MessageBox.Show(Resources.Current.Select_Requirement_Doorstop_Asm, Resources.Current.Warn, MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-            if(result == DialogResult.No) RequirementDoorstop.Checked = true;
+            if(result == DialogResult.No) RequirementUnityModManager.Checked = true;
         } else if(RequirementStatus.IsOldDoorStop) {
             DialogResult result = MessageBox.Show(Resources.Current.Select_Requirement_Doorstop_Old, Resources.Current.Warn, MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-            if(result == DialogResult.No) RequirementDoorstop.Checked = true;
+            if(result == DialogResult.No) RequirementUnityModManager.Checked = true;
         }
     }
 
     private void RequirementPanelOnClick(object sender, EventArgs e) {
         if(!RequirementUnityModManager.Enabled && RequirementUnityModManager.Bounds.Contains(((MouseEventArgs) e).Location))
             MessageBox.Show(Resources.Current.Select_Requirement_UnityModManager, Resources.Current.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
-        else if(!RequirementDoorstop.Enabled && RequirementDoorstop.Bounds.Contains(((MouseEventArgs) e).Location))
-            MessageBox.Show(Resources.Current.Select_Requirement_Doorstop_Umm, Resources.Current.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
         else if(!RequirementJalib.Enabled && RequirementJalib.Bounds.Contains(((MouseEventArgs) e).Location))
             MessageBox.Show(Resources.Current.Select_Requirement_JALib, Resources.Current.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
         else if(!RequirementJipperResourcePack.Enabled && RequirementJipperResourcePack.Bounds.Contains(((MouseEventArgs) e).Location))
