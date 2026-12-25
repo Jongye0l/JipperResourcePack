@@ -11,7 +11,7 @@ public class RawRain {
     public float XSize;
     public bool IsGhost;
     public float FinalSizeY;
-    public bool FinishSize;
+    public volatile bool FinishSize;
     public bool FinishSizeSetup;
     public bool SizeOver;
 
@@ -34,7 +34,8 @@ public class RawRain {
     }
 
     public void Finish(ulong time) {
-        FinalSizeY = (time - StartTime) / RainTickUnit * KeyViewer.Settings.rainSpeed;
+        ulong elapsed = time > StartTime ? time - StartTime : 0;
+        FinalSizeY = elapsed / RainTickUnit * KeyViewer.Settings.rainSpeed;
         FinishSize = true;
     }
     

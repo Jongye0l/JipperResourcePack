@@ -27,6 +27,7 @@ public class RainPool(RectTransform transform) {
         Rain rain = (isGhost ? _ghostPool : _pool)[--count];
         rain.GameObject.SetActive(true);
         rain.Transform.sizeDelta = Vector2.zero;
+        rain.Transform.anchoredPosition = Vector2.zero;
         return rain;
     }
 }

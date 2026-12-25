@@ -35,7 +35,7 @@ public class RainManager : MonoBehaviour {
                 if(rawRain.FinishSize) rain.Transform.sizeDelta = new Vector2(rawRain.XSize, rawRain.FinalSizeY);
                 rawRain.SizeOver = false;
             }
-            float y = (time - rawRain.StartTime) / RawRain.RainTickUnit * speed;
+            float y = time > rawRain.StartTime ? (time - rawRain.StartTime) / RawRain.RainTickUnit * speed : 0;
             if(rawRain.FinishSize) {
                 if(y > height) {
                     float sizeY = rawRain.FinalSizeY - y + height;
@@ -55,7 +55,7 @@ public class RainManager : MonoBehaviour {
                 } else {
                     rain.Transform.anchoredPosition = new Vector2(0, y);
                     if(rawRain.FinishSizeSetup) continue;
-                    rain.Transform.sizeDelta = new Vector2(rawRain.XSize, rawRain.FinalSizeY);
+                    rain.Transform.sizeDelta = new Vector2(rawRain.XSize, Mathf.Min(rawRain.FinalSizeY, y));
                     rawRain.FinishSizeSetup = true;
                 }
             } else {
